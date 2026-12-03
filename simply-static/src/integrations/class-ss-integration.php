@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 abstract class Integration {
 
+	private const HEADLESS_ANALYTICS = array( 'koko-analytics', 'independent-analytics', 'burst-statistics' );
+
 	/**
 	 * Integration Name.
 	 * @var string
@@ -41,11 +43,11 @@ abstract class Integration {
 	protected $active_by_default = true;
 
 	/**
-	 * Hidden from UI.
+	 * Hidden from the catalog. By default, automatic integrations are hidden.
 	 *
-	 * @var bool
+	 * @var bool|null
 	 */
- protected $hidden = false;
+	protected $hidden = null;
 
  /**
   * Whether enabling/disabling this integration requires a full admin UI reload
@@ -61,6 +63,10 @@ abstract class Integration {
 	 * @return void
 	 */
 	public function load() {
+		// Catalog and Diagnostics use the selected Free placeholder or live Pro implementation.
+		if ( in_array( $this->id, self::HEADLESS_ANALYTICS, true ) ) {
+			Plugin_Compatibility::register_headless_analytics( $this->id, $this->name, $this->description, [ $this, 'is_enabled' ] );
+		}
 		if ( ! $this->is_enabled() ) {
 			return;
 		}
@@ -320,20 +326,22 @@ abstract class Integration {
         $category = 'static';
         if ( in_array( $this->id, array( 'ss-uam', 'ss-adminbar', 'environments', 'ss-command-center', 'markdown', 'abilities-api', 'multisite', 'static-snapshot' ), true ) ) {
             $category = 'core';
-        } elseif ( in_array( $this->id, array( 'search-and-filter', 'search-filter-pro', 'bricks' ), true ) ) {
+        } elseif ( in_array( $this->id, self::HEADLESS_ANALYTICS, true ) || in_array( $this->id, array( 'search-and-filter', 'search-filter-pro', 'bricks' ), true ) ) {
             $category = 'headless';
         }
+        // Free and Pro register different automatic implementations of these public integrations.
+        $hidden = $this->hidden ?? ( $this->always_active && ! in_array( $this->id, array( 'github', 'shortpixel' ), true ) );
 
         return [
             'category'      => apply_filters( 'ss_integration_category', $category, $this->id ),
             'id'            => $this->id,
             'name'          => $this->name,
             'description'   => $this->description,
-            'active'        => $this->is_active(),
+            'active'        => $this->always_active ? $this->is_enabled() : $this->is_active(),
             'pro'           => $this->is_pro(),
             'can_run'       => $this->dependency_active(),
             'always_active' => $this->always_active,
-            'hidden'        => $this->hidden,
+            'hidden'        => $hidden,
             'requires_ui_reload' => (bool) $this->requires_ui_reload,
         ];
     }

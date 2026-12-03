@@ -4,7 +4,7 @@ Tags: jamstack, performance, security, static site generator
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag:  3.9.0
+Stable tag:  3.9.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,7 +57,7 @@ Keep your WordPress installation and publish changes directly to the hosting pro
 * WP-CLI support for complete automation
 * Forms integration (Contact Form 7, Gravity Forms, WPForms, Fluent Forms)
 * Static-friendly search (Fuse.js or Algolia)
-* Multilingual support (WPML, Polylang, TranslatePress)
+* Multilingual support (WPML, Polylang, TranslatePress, GTranslate)
 * Performance optimization (minification, image optimization)
 * Comments integration
 * Email support
@@ -223,7 +223,7 @@ Or host on any traditional web host or CDN for very low cost.
 = Does Simply Static work with my theme/plugins? =
 Simply Static works with virtually all WordPress themes and most plugins.
 Confirmed compatible themes: Virtually all (including block themes)
-Page builders: Elementor, Bricks, Gutenberg, Beaver Builder, Divi
+Page builders: Elementor, Bricks Builder, Gutenberg, Beaver Builder, Divi, Oxygen Builder
 SEO plugins: Yoast SEO, Rank Math, AIOSEO, SEOPress
 Form plugins: Contact Form 7, Gravity Forms, WPForms (forms work with Pro/Studio)
 See full compatibility list
@@ -231,12 +231,12 @@ See full compatibility list
 Caching plugins make your WordPress site faster, but your WordPress installation remains accessible and vulnerable.
 Simply Static creates a completely separate static copy that serves no PHP, has no database, and can't be hacked. Your WordPress installation stays private and secure.
 = Can I use Simply Static with Elementor/Gutenberg/other builders? =
-Yes! Simply Static works with all major page builders including Elementor, Elementor Pro, Bricks, Gutenberg, Beaver Builder, Divi, and more.
+Yes! Simply Static works with all major page builders including Elementor, Elementor Pro, Bricks Builder, Gutenberg, Beaver Builder, Divi, and Oxygen Builder. The Integrations screen shows when Simply Static detects Bricks Builder, Beaver Builder, or Oxygen Builder.
 = What about SEO? =
 Static sites are excellent for SEO. Faster load times = better rankings.
 Simply Static maintains all your SEO metadata, sitemaps, and schema markup. It works seamlessly with Yoast SEO, Rank Math, AIOSEO, and SEOPress.
 = Can I run a multilingual site? =
-Yes, with Simply Static Pro or Studio. Full support for WPML, Polylang, and TranslatePress.
+Yes, with Simply Static Pro or Studio. The Multilingual integration supports WPML, Polylang, TranslatePress and GTranslate.
 The free version can generate static sites in multiple languages, but managing separate exports per language is easier with Pro.
 = Will this work on WordPress.com? =
 Simply Static requires the ability to install plugins. It works on:
@@ -263,11 +263,23 @@ Faster response times
 
 == Screenshots ==
 
-1. Push your static site from the Dashboard, follow the Activity Log, and review HTTP status codes in the Export Log.
-2. Choose absolute or relative links and set the public address of your static site in General settings.
-3. Check your destination URL and server requirements in Diagnostics, or filter for checks that need attention.
+Generate - Simple interface to create your static site with one click
+Settings - Configure your static site export options
+Diagnostics - Check your WordPress environment for compatibility
 
 == Changelog ==
+
+= 3.9.2 =
+* Fixed invalid RSS XML caused by HTML entities in feed titles and descriptions.
+* Fixed export paths for feeds and localized text files. Rank Math can now export the selected language’s llms.txt even when a guide exists at the WordPress root.
+* Preserved source URLs for language filtering before sitemap providers rewrite them.
+
+= 3.9.1 =
+* Added compatibility reporting for Beaver Builder, Bricks, Oxygen, Burst Statistics, Independent Analytics, Koko Analytics, and GTranslate.
+* Added HTTP status and file type filters to the Export Log and refreshed integration logos and compatibility badges.
+* Added Yoast SEO XML sitemap stylesheet exports.
+* Improved dashboard navigation and crawler reporting.
+* Improved Elementor revision performance in Simply Static Studio.
 
 = 3.9.0 =
 * Redesigned the Simply Static dashboard with a full-width workspace, streamlined publishing controls, settings search, notifications, and refreshed navigation.

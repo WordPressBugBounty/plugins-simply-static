@@ -677,6 +677,16 @@ class Admin_Settings {
             }
         }
         do_action( 'ss_dashboard_enqueue_form_screens', $active_form_pages );
+        if ( $args['can_manage_settings'] && ! is_network_admin() ) {
+            /**
+             * Load add-on Settings UI before the dashboard bundle. Add the route via
+             * ss_allowed_pages, then enqueue its wp-hooks script only if the final
+             * list includes it. The add-on owns its settings and save permissions.
+             *
+             * @param string[] $allowed_pages Allowed dashboard paths for this user.
+             */
+            do_action( 'ss_dashboard_enqueue_settings_screens', $args['allowed_pages'] );
+        }
         wp_enqueue_script( 'simplystatic-settings', SIMPLY_STATIC_URL . '/src/admin/build/index.js', $dependencies, $asset_version, true );
         wp_localize_script( 'simplystatic-settings', 'options', $args );
 
@@ -801,7 +811,7 @@ class Admin_Settings {
                                    is_plugin_active( 'polylang-pro/polylang.php' ) ||
                                    is_plugin_active( 'translatepress-multilingual/index.php' );
 
-        if ( ! $has_multilingual_plugin ) {
+        if ( ! apply_filters( 'ss_has_language_export_provider', $has_multilingual_plugin ) ) {
             return false;
         }
 

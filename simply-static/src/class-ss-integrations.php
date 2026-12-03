@@ -31,12 +31,17 @@ class Integrations {
 			'aio-seo'           => AIO_SEO_Integration::class,
 			'seopress'          => SEOPress_Integration::class,
 			'beaver-builder'    => Beaver_Builder_Integration::class,
+			'bricks-builder'    => Bricks_Builder_Integration::class,
+			'oxygen-builder'    => Oxygen_Builder_Integration::class,
 			'elementor'         => Elementor_Integration::class,
 			'divi'              => Divi_Integration::class,
 			'cookieyes'         => CookieYes_Integration::class,
 			'quadlayers-tiktok' => Quadlayers_Tiktok_Integration::class,
 			'complianz'         => Complianz_Integration::class,
 			'search-and-filter' => SearchAndFilter_Integration::class,
+			'koko-analytics'        => Koko_Analytics_Integration::class,
+			'independent-analytics' => Independent_Analytics_Integration::class,
+			'burst-statistics'      => Burst_Statistics_Integration::class,
 			'multilingual'      => Multilingual_Integration::class,
 			'github'            => Github_Integration::class,
 			'shortpixel'        => Shortpixel_Integration::class,
@@ -64,7 +69,10 @@ class Integrations {
 		require_once $path . 'class-ss-rank-math-integration.php';
 		require_once $path . 'class-ss-aio-seo-integration.php';
 		require_once $path . 'class-ss-seopress-integration.php';
+		require_once $path . 'class-ss-automatic-builder-integration.php';
 		require_once $path . 'class-ss-beaver-builder-integration.php';
+		require_once $path . 'class-ss-bricks-builder-integration.php';
+		require_once $path . 'class-ss-oxygen-builder-integration.php';
 		require_once $path . 'class-ss-elementor-integration.php';
 		require_once $path . 'class-ss-divi-integration.php';
 		require_once $path . 'class-ss-cookie-yes-integration.php';
@@ -78,6 +86,9 @@ class Integrations {
 		require_once $path . 'pro/class-ss-shortpixel-integration.php';
 		require_once $path . 'pro/class-ss-complianz-integration.php';
 		require_once $path . 'pro/class-ss-search-and-filter-integration.php';
+		require_once $path . 'pro/class-ss-koko-analytics-integration.php';
+		require_once $path . 'pro/class-ss-independent-analytics-integration.php';
+		require_once $path . 'pro/class-ss-burst-statistics-integration.php';
 		require_once $path . 'pro/class-ss-redirection-integration.php';
 		require_once $path . 'pro/class-ss-environments-integration.php';
 		require_once $path . 'pro/class-ss-nsg-seo-generator-integration.php';

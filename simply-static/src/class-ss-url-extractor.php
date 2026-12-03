@@ -2429,11 +2429,32 @@ class Url_Extractor {
 	 * @return string The CSS with all URLs converted
 	 */
 	private function extract_and_replace_urls_in_css( $text ) {
-		// Decode entities to ensure URLs are detected correctly, using site charset
-		$charset = \get_bloginfo( 'charset' );
-		if ( empty( $charset ) ) {
-			$charset = 'UTF-8';
+		$charset        = \get_bloginfo( 'charset' ) ?: 'UTF-8';
+		$escaped_origin = preg_quote( Util::origin_host(), '/' );
+		$fix_entities   = apply_filters( 'simply_static_fix_css_content_entities', true, $this->static_page, $this );
+
+		// Keep comments verbatim, including example declarations in core's cropper.css.
+		// Quoted strings, escapes and unquoted URL tokens can contain literal /* characters.
+		$parts = array( $text );
+		if ( false !== strpos( $text, '/*' ) ) {
+			$comments = <<<'REGEX'
+~(?: "(?:[^"\\]*+(?:\\.[^"\\]*+)*+)" | '(?:[^'\\]*+(?:\\.[^'\\]*+)*+)' | \\.
+   | \burl\(\s*(?:[^"'()\s\\]++|\\.)*+\s*\) ) (*SKIP)(*F) | (/\*.*?(?:\*/|\z))~isx
+REGEX;
+			$parts = preg_split( $comments, $text, -1, PREG_SPLIT_DELIM_CAPTURE );
+			if ( false === $parts ) {
+				return $text;
+			}
 		}
+		for ( $i = 0; $i < count( $parts ); $i += 2 ) {
+			if ( '' !== $parts[ $i ] ) {
+				$parts[ $i ] = $this->replace_active_css_urls( $parts[ $i ], $charset, $escaped_origin, $fix_entities );
+			}
+		}
+		return implode( '', $parts );
+	}
+
+	private function replace_active_css_urls( $text, $charset, $escaped_origin, $fix_entities ) {
 		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, $charset );
 
 		// Pass 1: Handle url(...) constructs with quoted or unquoted values, including relative URLs.
@@ -2507,8 +2528,7 @@ class Url_Extractor {
 		}
 
 		// Pass 2: Fallback - replace any remaining bare local absolute or protocol-relative URLs by converting them.
-		$escaped_origin = preg_quote( Util::origin_host(), '/' );
-		$_result        = preg_replace_callback(
+		$_result = preg_replace_callback(
 			'/((?:https?:)?\/\/' . $escaped_origin . ')[^"\')\s;,]+/i',
 			function ( $m ) {
 				$matched_url = $m[0];
@@ -2524,7 +2544,7 @@ class Url_Extractor {
 
 		// Pass 3: Fix HTML numeric entities used inside CSS content strings (e.g., content: "&#61710;" from Elementor/EAEL)
 		// Browsers do not decode HTML entities inside CSS. Convert these to proper CSS escapes like \f10e.
-		if ( apply_filters( 'simply_static_fix_css_content_entities', true, $this->static_page, $this ) ) {
+		if ( $fix_entities ) {
 			$text = $this->convert_css_content_entities_to_escapes( $text );
 		}
 
@@ -2960,6 +2980,18 @@ class Url_Extractor {
 	 */
 	private function extract_and_replace_urls_in_xml() {
 		$xml_string = $this->get_body();
+		if ( $this->is_feed_document() && false === stripos( $xml_string, '<!DOCTYPE' ) ) {
+			// Some WordPress feed extensions emit HTML named entities in XML text.
+			// Keep markup literals, CDATA, and valid XML references exactly as supplied.
+			$xml_string = preg_replace_callback(
+				'~(?:<!\[CDATA\[.*?\]\]>|<!--.*?-->|<\?.*?\?>)(*SKIP)(*F)|&(?!amp;|lt;|gt;|quot;|apos;)[a-zA-Z][a-zA-Z0-9]*;~s',
+				static function ( $match ) {
+					$decoded = html_entity_decode( $match[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+					return $decoded === $match[0] ? $match[0] : htmlspecialchars( $decoded, ENT_QUOTES | ENT_XML1, 'UTF-8' );
+				},
+				$xml_string
+			) ?? $xml_string;
+		}
 
 		// Updated pattern to match both http/https URLs and protocol-relative URLs (starting with //)
 		$pattern = "/(https?:\/\/|\/\/)[^\s\"'<]+?(?=(\s|\"|'|<|$|]]>))/";
