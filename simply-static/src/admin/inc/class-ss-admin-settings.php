@@ -595,6 +595,8 @@ class Admin_Settings {
             $args['version_studio'] = SSS_VERSION;
         }
 
+        $args['woocommerce_addon_active'] = class_exists( \Simply_Static_WooCommerce\Integrations::class, false );
+
         // Multisite?
 		if ( is_multisite() && current_user_can( 'manage_network_options' ) && function_exists( 'get_sites' ) ) {
             $sites            = [];
@@ -1615,7 +1617,7 @@ class Admin_Settings {
         if ( empty( $running ) ) {
             return; // No lock set.
         }
-        $upgrade_url = 'https://simplystatic.com/plugin/';
+        $upgrade_url = 'https://simplystatic.com/plugin/?utm_source=plugin&utm_medium=settings&utm_campaign=pro&utm_content=network-dashboard-export-lock-notice';
         ?>
         <div class="notice notice-info">
             <p>
