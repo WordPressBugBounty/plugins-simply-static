@@ -4,7 +4,7 @@ Tags: jamstack, performance, security, static site generator
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag:  3.9.4
+Stable tag:  3.9.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,14 @@ Watch our quick start tutorial
 Need help? Check our comprehensive documentation or support forums.
 
 == Frequently Asked Questions ==
+
+= Can I limit how many pages are fetched at once? =
+
+Simply Static fetches one page at a time by default. Keep this setting on shared hosting or if you don't know how many PHP workers are available. The export worker itself also needs capacity.
+
+Under Settings → General → Crawling, set Concurrent Requests to 2 on a staging site with spare workers. This limit applies even when Enhanced Crawl is off. Compare full exports and monitor visitor response times before raising the limit (maximum 4). Set it back to 1 to fetch one page at a time. The limit stays with this site when transferring settings. Developers can override it with the `simply_static_fetch_concurrency` filter.
+
+Parallel fetching requires PHP 8.1+, WordPress Requests with cURL multi, and a compatible HTTP configuration. It starts at two requests per batch and only applies to standard pages in full exports. Slow groups (2 seconds or more), transport errors, HTTP 408, 429 or server errors trigger a return to serial fetching. Retries, single exports, builds and changes-only exports remain serial.
 = Which link format should I choose? =
 Choose Absolute URLs and enter the address visitors will use. New installations start with the WordPress home URL. If the static site lives in a subdirectory and needs domain-independent links, choose Relative path and enter the directory, for example `/blog/`.
 
@@ -268,6 +276,12 @@ Settings - Configure your static site export options
 Diagnostics - Check your WordPress environment for compatibility
 
 == Changelog ==
+
+= 3.9.5 =
+* Sped up URL discovery and queue processing, especially on large exports.
+* Added a Concurrent Requests setting to fetch up to four pages at once during full exports on supported servers. The default remains one page at a time.
+* Added local filtering for single-select Elementor Pro Taxonomy Filters linked to one Loop Grid without pagination.
+* Listed Borlabs Cookie and JetSmartFilters on the Integrations screen and clarified when WordPress needs to stay online.
 
 = 3.9.4 =
 * Added controls for the search results heading and excerpt length when the installed Pro version supports them.
